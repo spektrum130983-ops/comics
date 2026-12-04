@@ -308,12 +308,18 @@ function getFiltered() {
   return list;
 }
 
+const brokenCovers = new Set();
+
 function renderSpotlight(attempts = 0) {
   const box = $("hero-spotlight");
-  const frameEl = $("spotlight-frame");
+  const frameEl = $("spotlight-frame") || box?.querySelector(".spotlight-frame");
   if (!box || !frameEl) return;
 
-  const pool = getScopeBase().filter(c => getSheetCover(c));
+  const pool = getScopeBase().filter(c => {
+    const url = getSheetCover(c);
+    return url && !brokenCovers.has(url);
+  });
+
   if (!pool.length || attempts > 12) {
     box.style.display = "none";
     return;
@@ -335,7 +341,10 @@ function renderSpotlight(attempts = 0) {
 
   frameEl.innerHTML = `<img id="spotlight-img" src="${esc(cover)}" alt="Couverture de ${esc(title)}">`;
   const imgEl = $("spotlight-img");
-  imgEl.onerror = () => renderSpotlight(attempts + 1);
+  imgEl.onerror = () => {
+    brokenCovers.add(cover);
+    renderSpotlight(attempts + 1);
+  };
 
   $("spotlight-issue").textContent = issueLabel || "ÉDITION";
   $("spotlight-title").textContent = title;
