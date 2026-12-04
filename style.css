@@ -994,7 +994,31 @@ dialog[open] {
   color: var(--green);
   border-color: rgba(61, 214, 140, 0.3);
 }
+.detail-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 18px;
+  padding-right: 36px;
+}
 
+.detail-title-row .detail-title {
+  margin: 0;
+  padding-right: 0;
+}
+
+.detail-date-inline {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  padding: 5px 11px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
 .detail-title {
   font-family: 'Barlow Condensed', sans-serif;
   font-weight: 800;
