@@ -13,18 +13,7 @@ let currentDetailList = [];
 let currentDetailIndex = -1;
 const brokenCovers = new Set();
 
-const ZOOM_FACTOR = 1.8;
-let zoomState = {
-  zoomed: false,
-  panX: 0,
-  panY: 0,
-  dragging: false,
-  moved: false,
-  startX: 0,
-  startY: 0,
-  originPanX: 0,
-  originPanY: 0
-};
+let isLightboxZoomed = false;
 
 const PAGE_SIZE = 48;
 const $ = id => document.getElementById(id);
@@ -650,47 +639,21 @@ function renderGrid() {
   });
 }
 
-function clampPan(stage, img, x, y) {
-  if (!zoomState.zoomed || !stage || !img) return { x: 0, y: 0 };
-  const stageRect = stage.getBoundingClientRect();
-  const imgRect = img.getBoundingClientRect();
-  const baseWidth = imgRect.width / (zoomState.zoomed ? ZOOM_FACTOR : 1);
-  const baseHeight = imgRect.height / (zoomState.zoomed ? ZOOM_FACTOR : 1);
-  const scaledWidth = baseWidth * ZOOM_FACTOR;
-  const scaledHeight = baseHeight * ZOOM_FACTOR;
-
-  const maxX = Math.max(0, (scaledWidth - stageRect.width) / 2 + stageRect.width * 0.15);
-  const maxY = Math.max(0, (scaledHeight - stageRect.height) / 2 + stageRect.height * 0.15);
-
-  return {
-    x: Math.max(-maxX, Math.min(maxX, x)),
-    y: Math.max(-maxY, Math.min(maxY, y))
-  };
-}
-
-function applyImageTransform() {
+function setZoomMode(enabled) {
+  isLightboxZoomed = enabled;
+  const stage = $("lightbox-stage");
   const img = $("lightbox-img");
   const zoomBtn = $("lightbox-zoom-btn");
-  if (!img) return;
-  if (!zoomState.zoomed) {
-    img.style.transform = "translate3d(0px, 0px, 0px) scale(1)";
-    img.classList.remove("is-zoomed");
-    if (zoomBtn) zoomBtn.textContent = "Zoom +";
-  } else {
-    img.style.transform = `translate3d(${zoomState.panX}px, ${zoomState.panY}px, 0px) scale(${ZOOM_FACTOR})`;
-    img.classList.add("is-zoomed");
-    if (zoomBtn) zoomBtn.textContent = "Adapter à l'écran";
-  }
-}
+  if (!stage || !img) return;
 
-function setZoomMode(enabled) {
-  zoomState.zoomed = enabled;
-  zoomState.panX = 0;
-  zoomState.panY = 0;
-  zoomState.dragging = false;
-  zoomState.moved = false;
-  $("lightbox-img")?.classList.remove("is-dragging");
-  applyImageTransform();
+  stage.classList.toggle("is-zoomed", enabled);
+  img.classList.toggle("is-zoomed", enabled);
+  stage.scrollTop = 0;
+  stage.scrollLeft = 0;
+
+  if (zoomBtn) {
+    zoomBtn.textContent = enabled ? "Adapter à l'écran" : "Pleine largeur (Zoom)";
+  }
 }
 
 function ensureLightboxDialog() {
@@ -705,7 +668,7 @@ function ensureLightboxDialog() {
       <div class="lightbox-toolbar">
         <span class="lightbox-title" id="lightbox-title">Aperçu</span>
         <div class="lightbox-actions">
-          <button type="button" class="lightbox-btn" id="lightbox-zoom-btn">Zoom +</button>
+          <button type="button" class="lightbox-btn" id="lightbox-zoom-btn">Pleine largeur (Zoom)</button>
           <button type="button" class="lightbox-btn" id="lightbox-close-btn">Fermer ✕</button>
         </div>
       </div>
@@ -716,73 +679,22 @@ function ensureLightboxDialog() {
   `;
   document.body.appendChild(dlg);
 
-  const stage = $("lightbox-stage");
   const img = $("lightbox-img");
   const zoomBtn = $("lightbox-zoom-btn");
 
-  zoomBtn.addEventListener("click", () => setZoomMode(!zoomState.zoomed));
-
-  img.addEventListener("pointerdown", e => {
-    if (!zoomState.zoomed) return;
-    zoomState.dragging = true;
-    zoomState.moved = false;
-    zoomState.startX = e.clientX;
-    zoomState.startY = e.clientY;
-    zoomState.originPanX = zoomState.panX;
-    zoomState.originPanY = zoomState.panY;
-    img.classList.add("is-dragging");
-    img.setPointerCapture(e.pointerId);
-  });
-
-  img.addEventListener("pointermove", e => {
-    if (!zoomState.dragging || !zoomState.zoomed) return;
-    const dx = e.clientX - zoomState.startX;
-    const dy = e.clientY - zoomState.startY;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
-      zoomState.moved = true;
-    }
-    const clamped = clampPan(stage, img, zoomState.originPanX + dx, zoomState.originPanY + dy);
-    zoomState.panX = clamped.x;
-    zoomState.panY = clamped.y;
-    applyImageTransform();
-  });
-
-  const endDrag = e => {
-    if (!zoomState.dragging) return;
-    zoomState.dragging = false;
-    img.classList.remove("is-dragging");
-    if (img.hasPointerCapture && img.hasPointerCapture(e.pointerId)) {
-      img.releasePointerCapture(e.pointerId);
-    }
-  };
-
-  img.addEventListener("pointerup", endDrag);
-  img.addEventListener("pointercancel", endDrag);
-
-  img.addEventListener("click", () => {
-    if (zoomState.moved) {
-      zoomState.moved = false;
-      return;
-    }
-    setZoomMode(!zoomState.zoomed);
-  });
+  zoomBtn.addEventListener("click", () => setZoomMode(!isLightboxZoomed));
+  img.addEventListener("click", () => setZoomMode(!isLightboxZoomed));
 
   $("lightbox-close-btn").addEventListener("click", () => {
     setZoomMode(false);
     dlg.close();
-  });
-  dlg.addEventListener("click", e => {
-    if (e.target === dlg) {
-      setZoomMode(false);
-      dlg.close();
-    }
   });
   dlg.addEventListener("close", () => setZoomMode(false));
 
   return dlg;
 }
 
-function openLightbox(src, label) {
+function openLightbox(src, label, autoZoom = false) {
   if (!src) return;
   const dlg = ensureLightboxDialog();
   const img = $("lightbox-img");
@@ -790,8 +702,8 @@ function openLightbox(src, label) {
   titleEl.textContent = label || "Aperçu";
   img.src = src;
   img.alt = label || "Image agrandie";
-  setZoomMode(false);
   dlg.showModal();
+  setZoomMode(autoZoom);
 }
 
 function updateDetailNav() {
@@ -872,9 +784,9 @@ function showDetail(c, listContext = null) {
 
   const plancheCol = planche
     ? `<div class="detail-col-planche">
-         <div class="zoomable-card" id="open-planche-zoom" title="Cliquer pour agrandir la planche">
+         <div class="zoomable-card" id="open-planche-zoom" title="Cliquer pour lire la planche en plein écran">
            <img src="${esc(planche)}" alt="Planche de ${esc(fullSeriesTitle)}">
-           <div class="zoom-label"><span>Planche</span><span>🔍 Agrandir</span></div>
+           <div class="zoom-label"><span>Planche</span><span>🔍 Plein écran</span></div>
          </div>
        </div>`
     : "";
@@ -910,7 +822,7 @@ function showDetail(c, listContext = null) {
 
   const coverZoomEl = $("open-cover-zoom");
   if (coverZoomEl && cover) {
-    coverZoomEl.addEventListener("click", () => openLightbox(cover, `Jaquette — ${fullSeriesTitle}`));
+    coverZoomEl.addEventListener("click", () => openLightbox(cover, `Jaquette — ${fullSeriesTitle}`, false));
     coverZoomEl.querySelector("img")?.addEventListener("error", () => {
       coverZoomEl.replaceWith(Object.assign(document.createElement("div"), {
         className: `detail-cover${goldClass}`,
@@ -921,7 +833,7 @@ function showDetail(c, listContext = null) {
 
   const plancheZoomEl = $("open-planche-zoom");
   if (plancheZoomEl && planche) {
-    plancheZoomEl.addEventListener("click", () => openLightbox(planche, `Planche — ${fullSeriesTitle}`));
+    plancheZoomEl.addEventListener("click", () => openLightbox(planche, `Planche — ${fullSeriesTitle}`, true));
     plancheZoomEl.querySelector("img")?.addEventListener("error", () => {
       plancheZoomEl.closest(".detail-col-planche")?.remove();
     }, { once: true });
