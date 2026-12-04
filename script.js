@@ -122,6 +122,13 @@ function resolveIssueOneColIndex(headers) {
   return headers.length > 14 ? 14 : -1;
 }
 
+function resolveParutionColIndex(headers) {
+  const idx = findColIndex(headers, ["parution", "lien de parution", "lien parution", "lien", "url", "link"]);
+  if (idx !== -1) return idx;
+  // Colonne P dans Google Sheets = index 15 (A=0 .. O=14, P=15)
+  return headers.length > 15 ? 15 : -1;
+}
+
 function resolveEventColIndex(headers) {
   const idx = findColIndex(headers, ["event", "events", "événement", "evenement", "événements", "evenements"]);
   if (idx !== -1) return idx;
@@ -152,7 +159,8 @@ function rowsToComics(csv) {
     Covers: resolveCoverColIndex(headers),
     Planche: findColIndex(headers, ["Planche", "Planches"]),
     "lu 2 fois": findColIndex(headers, ["lu 2 fois", "lu2fois"]),
-    "#1": resolveIssueOneColIndex(headers)
+    "#1": resolveIssueOneColIndex(headers),
+    Parution: resolveParutionColIndex(headers)
   };
 
   if (colMap.Titre === -1 || colMap.Editeur === -1) {
@@ -803,6 +811,16 @@ function showDetail(c) {
   const fullSeriesTitle = issueLabel ? `${issueLabel} ${baseTitle}` : baseTitle;
   const goldClass = hasIssueOne(c) ? " has-gold-halo" : "";
 
+  const rawParution = clean(c.Parution);
+  const parutionUrl = getValidUrl(rawParution);
+  const parutionBlock = rawParution
+    ? `<div class="detail-parution">
+         ${parutionUrl
+           ? `<a class="detail-parution-link" href="${esc(parutionUrl)}" target="_blank" rel="noopener noreferrer">🔗 Voir la parution</a>`
+           : `<span class="detail-parution-text">📖 Parution : <strong>${esc(rawParution)}</strong></span>`}
+       </div>`
+    : "";
+
   const coverCaption = issueLabel
     ? `<div class="cover-num-caption">${esc(issueLabel)} — ${esc(baseTitle)}</div>`
     : "";
@@ -851,6 +869,7 @@ function showDetail(c) {
         <div class="detail-list">
           ${fields.filter(x => clean(x[1])).map(x => `<div class="detail-field"><span>${esc(x[0])}</span><strong>${esc(x[1])}</strong></div>`).join("")}
         </div>
+        ${parutionBlock}
         ${c["Résumé"] ? `<p class="detail-summary">${esc(c["Résumé"])}</p>` : ""}
       </div>
       ${plancheCol}
