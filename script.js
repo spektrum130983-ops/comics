@@ -9,6 +9,8 @@ let currentEvent = "Tous";
 let onlyIssueOne = false;
 let currentPage = 1;
 let spotlightComic = null;
+let currentDetailList = [];
+let currentDetailIndex = -1;
 const brokenCovers = new Set();
 
 const ZOOM_FACTOR = 1.8;
@@ -637,7 +639,7 @@ function renderGrid() {
   });
 
   $("grid").querySelectorAll(".comic-card").forEach(el => {
-    const open = () => showDetail(list[Number(el.dataset.index)]);
+    const open = () => showDetail(list[Number(el.dataset.index)], list);
     el.addEventListener("click", open);
     el.addEventListener("keydown", e => {
       if (e.key === "Enter" || e.key === " ") {
@@ -792,7 +794,37 @@ function openLightbox(src, label) {
   dlg.showModal();
 }
 
-function showDetail(c) {
+function updateDetailNav() {
+  const prevBtn = $("dialog-prev");
+  const nextBtn = $("dialog-next");
+  if (!prevBtn || !nextBtn) return;
+
+  const hasList = currentDetailList.length > 1 && currentDetailIndex !== -1;
+  prevBtn.hidden = !hasList;
+  nextBtn.hidden = !hasList;
+  if (hasList) {
+    prevBtn.disabled = currentDetailIndex <= 0;
+    nextBtn.disabled = currentDetailIndex >= currentDetailList.length - 1;
+  }
+}
+
+function navigateDetail(delta) {
+  if (currentDetailIndex === -1 || !currentDetailList.length) return;
+  const nextIndex = currentDetailIndex + delta;
+  if (nextIndex < 0 || nextIndex >= currentDetailList.length) return;
+  showDetail(currentDetailList[nextIndex], currentDetailList);
+}
+
+function showDetail(c, listContext = null) {
+  if (!c) return;
+  if (Array.isArray(listContext)) {
+    currentDetailList = listContext;
+  } else if (!currentDetailList.length) {
+    currentDetailList = getFiltered();
+  }
+  currentDetailIndex = currentDetailList.indexOf(c);
+  updateDetailNav();
+
   const issueLabel = formatIssueNum(c.num);
   const fields = [
     ["Numéro", issueLabel],
@@ -895,23 +927,47 @@ function showDetail(c) {
     }, { once: true });
   }
 
-  $("detail-dialog").showModal();
+  const dlg = $("detail-dialog");
+  if (!dlg.open) dlg.showModal();
 }
 
 $("spotlight-card")?.addEventListener("click", () => {
-  if (spotlightComic) showDetail(spotlightComic);
+  if (spotlightComic) showDetail(spotlightComic, getFiltered());
 });
 
 $("spotlight-card")?.addEventListener("keydown", e => {
   if ((e.key === "Enter" || e.key === " ") && spotlightComic) {
     e.preventDefault();
-    showDetail(spotlightComic);
+    showDetail(spotlightComic, getFiltered());
   }
 });
 
 $("spotlight-reroll")?.addEventListener("click", e => {
   e.stopPropagation();
   renderSpotlight();
+});
+
+$("dialog-prev")?.addEventListener("click", e => {
+  e.stopPropagation();
+  navigateDetail(-1);
+});
+
+$("dialog-next")?.addEventListener("click", e => {
+  e.stopPropagation();
+  navigateDetail(1);
+});
+
+document.addEventListener("keydown", e => {
+  const dlg = $("detail-dialog");
+  const lightbox = $("lightbox-dialog");
+  if (!dlg?.open || lightbox?.open) return;
+  if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    navigateDetail(-1);
+  } else if (e.key === "ArrowRight") {
+    e.preventDefault();
+    navigateDetail(1);
+  }
 });
 
 $("dialog-close")?.addEventListener("click", () => $("detail-dialog").close());
