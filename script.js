@@ -120,7 +120,12 @@ function resolveEventColIndex(headers) {
   // Colonne Q dans Google Sheets = index 16 (A=0 .. P=15, Q=16)
   return headers.length > 16 ? 16 : -1;
 }
-
+function resolveDateColIndex(headers) {
+  const idx = findColIndex(headers, ["Date", "Date de lecture", "Lu le", "Lecture"]);
+  if (idx !== -1) return idx;
+  // Colonne A dans Google Sheets = index 0
+  return headers.length > 0 ? 0 : -1;
+}
 function rowsToComics(csv) {
   const rows = parseCSV(csv);
   if (rows.length < 2) {
@@ -129,7 +134,7 @@ function rowsToComics(csv) {
   const headers = rows[0].map(x => clean(x).replace(/^\uFEFF/, ""));
 
   const colMap = {
-    Date: findColIndex(headers, ["Date"]),
+  Date: resolveDateColIndex(headers),
     Titre: findColIndex(headers, ["Titre"]),
     num: resolveNumColIndex(headers),
     vf: findColIndex(headers, ["vf"]),
@@ -781,8 +786,8 @@ function openLightbox(src, label) {
 function showDetail(c) {
   const issueLabel = formatIssueNum(c.num);
   const fields = [
-    ["Numéro", issueLabel],
     ["Date de lecture", c.Date],
+    ["Numéro", issueLabel],
     ["Éditeur", c.Editeur],
     ["Équipe", c.Equipe],
     ["Période", c.Periode],
@@ -829,6 +834,7 @@ function showDetail(c) {
       ${coverCol}
       <div class="detail-col-info">
         <div class="detail-badges">
+        ${c.Date ? `<span class="detail-badge">📅 ${esc(c.Date)}</span>` : ""}
           ${c.Editeur ? `<span class="detail-badge">${esc(c.Editeur)}</span>` : ""}
           ${c.Equipe ? `<span class="detail-badge">${esc(c.Equipe)}</span>` : ""}
           ${c.Periode ? `<span class="detail-badge">${esc(c.Periode)}</span>` : ""}
