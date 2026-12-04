@@ -12,14 +12,17 @@
 <body>
   <div class="ambient-glow" aria-hidden="true"></div>
 
-  <header class="topbar">
+<header class="topbar">
     <a class="brand" href="./">
       <img class="brand-logo" src="https://i.postimg.cc/brb2fN7j/Gemini-Generated-Image-ddhk3eddhk3eddhk.jpg" alt="Logo ComicShelf">
       <span class="brand-name">COMIC<span class="brand-light">SHELF</span></span>
     </a>
-    <div class="status-pill">
-      <span class="live-dot" id="live-dot"></span>
-      <span id="connection-status">Connexion à Google Sheets…</span>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <a href="ajout.html" class="status-pill" style="text-decoration: none; color: #fff; border-color: rgba(255, 59, 78, 0.45); background: rgba(255, 59, 78, 0.14); font-weight: 700;">+ Ajouter</a>
+      <div class="status-pill">
+        <span class="live-dot" id="live-dot"></span>
+        <span id="connection-status">Connexion à Google Sheets…</span>
+      </div>
     </div>
   </header>
 
