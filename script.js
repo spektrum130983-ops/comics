@@ -9,6 +9,7 @@ let currentEvent = "Tous";
 let onlyIssueOne = false;
 let currentPage = 1;
 let spotlightComic = null;
+const brokenCovers = new Set();
 
 const ZOOM_FACTOR = 1.8;
 let zoomState = {
@@ -93,6 +94,13 @@ function findExactColIndex(headers, candidates) {
   return -1;
 }
 
+function resolveDateColIndex(headers) {
+  const idx = findColIndex(headers, ["Date", "Date de lecture", "Lu le", "Lecture"]);
+  if (idx !== -1) return idx;
+  // Colonne A dans Google Sheets = index 0
+  return headers.length > 0 ? 0 : -1;
+}
+
 function resolveNumColIndex(headers) {
   const idx = findColIndex(headers, ["num", "numero", "numéro", "n°", "no"]);
   if (idx !== -1) return idx;
@@ -120,12 +128,7 @@ function resolveEventColIndex(headers) {
   // Colonne Q dans Google Sheets = index 16 (A=0 .. P=15, Q=16)
   return headers.length > 16 ? 16 : -1;
 }
-function resolveDateColIndex(headers) {
-  const idx = findColIndex(headers, ["Date", "Date de lecture", "Lu le", "Lecture"]);
-  if (idx !== -1) return idx;
-  // Colonne A dans Google Sheets = index 0
-  return headers.length > 0 ? 0 : -1;
-}
+
 function rowsToComics(csv) {
   const rows = parseCSV(csv);
   if (rows.length < 2) {
@@ -134,7 +137,7 @@ function rowsToComics(csv) {
   const headers = rows[0].map(x => clean(x).replace(/^\uFEFF/, ""));
 
   const colMap = {
-  Date: resolveDateColIndex(headers),
+    Date: resolveDateColIndex(headers),
     Titre: findColIndex(headers, ["Titre"]),
     num: resolveNumColIndex(headers),
     vf: findColIndex(headers, ["vf"]),
@@ -263,8 +266,8 @@ function eventList(baseList = getScopeBase()) {
     .map(([name, count]) => ({ name, count }));
 }
 
-function getFiltered()
-  const sort = $("sort") ? $("sort").value : "date-asc";
+function getFiltered() {
+  const q = $("search") ? $("search").value.toLocaleLowerCase("fr").trim() : "";
   let list = comics.filter(c => {
     const oneOk = !onlyIssueOne || hasIssueOne(c);
     const pubOk = currentPublisher === "Tous" || clean(c.Editeur) === currentPublisher;
@@ -281,7 +284,7 @@ function getFiltered()
     );
   }
 
-  const sort = $("sort") ? $("sort").value : "date-desc";
+  const sort = $("sort") ? $("sort").value : "date-asc";
   const isAsc = sort === "date-asc";
 
   list.sort((a, b) => {
@@ -312,8 +315,6 @@ function getFiltered()
 
   return list;
 }
-
-const brokenCovers = new Set();
 
 function renderSpotlight(attempts = 0) {
   const box = $("hero-spotlight");
@@ -786,7 +787,6 @@ function openLightbox(src, label) {
 function showDetail(c) {
   const issueLabel = formatIssueNum(c.num);
   const fields = [
-    ["Date de lecture", c.Date],
     ["Numéro", issueLabel],
     ["Éditeur", c.Editeur],
     ["Équipe", c.Equipe],
@@ -834,7 +834,6 @@ function showDetail(c) {
       ${coverCol}
       <div class="detail-col-info">
         <div class="detail-badges">
-        ${c.Date ? `<span class="detail-badge">📅 ${esc(c.Date)}</span>` : ""}
           ${c.Editeur ? `<span class="detail-badge">${esc(c.Editeur)}</span>` : ""}
           ${c.Equipe ? `<span class="detail-badge">${esc(c.Equipe)}</span>` : ""}
           ${c.Periode ? `<span class="detail-badge">${esc(c.Periode)}</span>` : ""}
@@ -843,9 +842,12 @@ function showDetail(c) {
           ${hasIssueOne(c) ? `<span class="detail-badge">#1</span>` : ""}
           ${isReread(c) ? `<span class="detail-badge reread">Lu 2 fois</span>` : ""}
         </div>
-        <h3 class="detail-title">
-          ${issueLabel ? `<span class="detail-issue-prefix">${esc(issueLabel)}</span>` : ""}${esc(baseTitle)}
-        </h3>
+        <div class="detail-title-row">
+          <h3 class="detail-title">
+            ${issueLabel ? `<span class="detail-issue-prefix">${esc(issueLabel)}</span>` : ""}${esc(baseTitle)}
+          </h3>
+          ${c.Date ? `<span class="detail-date-inline">${esc(c.Date)}</span>` : ""}
+        </div>
         <div class="detail-list">
           ${fields.filter(x => clean(x[1])).map(x => `<div class="detail-field"><span>${esc(x[0])}</span><strong>${esc(x[1])}</strong></div>`).join("")}
         </div>
