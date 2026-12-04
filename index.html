@@ -7,7 +7,7 @@
   <meta name="description" content="Bibliothèque personnelle de comics lus.">
   <title>ComicShelf — Ma bibliothèque de comics</title>
   <link rel="icon" type="image/jpeg" href="https://i.postimg.cc/brb2fN7j/Gemini-Generated-Image-ddhk3eddhk3eddhk.jpg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <div class="ambient-glow" aria-hidden="true"></div>
@@ -39,9 +39,9 @@
         <div class="spotlight-card" id="spotlight-card" tabindex="0" role="button">
           <span class="spotlight-sticker">★ À LA UNE</span>
           <button type="button" class="spotlight-reroll" id="spotlight-reroll" title="Tirer un autre comic au hasard" aria-label="Autre comic aléatoire">↻</button>
-      <div class="spotlight-frame" id="spotlight-frame">
-  <img id="spotlight-img" alt="">
-</div>
+          <div class="spotlight-frame" id="spotlight-frame">
+            <img id="spotlight-img" alt="">
+          </div>
           <div class="spotlight-caption">
             <span class="spotlight-issue" id="spotlight-issue"></span>
             <strong class="spotlight-title" id="spotlight-title"></strong>
@@ -94,11 +94,11 @@
         </label>
         <div class="select-wrap">
           <select id="sort" aria-label="Trier les comics">
-  <option value="date-asc" selected>Plus anciens d'abord</option>
-  <option value="date-desc">Plus récents d'abord</option>
-  <option value="title">Titre (A → Z)</option>
-  <option value="number">Numéro croissant</option>
-</select>
+            <option value="date-asc" selected>Plus anciens d'abord</option>
+            <option value="date-desc">Plus récents d'abord</option>
+            <option value="title">Titre (A → Z)</option>
+            <option value="number">Numéro croissant</option>
+          </select>
         </div>
       </div>
 
@@ -127,6 +127,6 @@
     </div>
   </dialog>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
