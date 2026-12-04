@@ -1056,6 +1056,38 @@ dialog[open] {
   color: var(--text);
 }
 
+.detail-parution {
+  margin-top: 14px;
+}
+
+.detail-parution-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 59, 78, 0.14);
+  border: 1px solid rgba(255, 59, 78, 0.38);
+  color: #ff8591;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.detail-parution-link:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.detail-parution-text {
+  display: inline-block;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
 .detail-summary {
   color: var(--text-secondary);
   font-size: 13.5px;
