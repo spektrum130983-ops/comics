@@ -258,8 +258,8 @@ function eventList(baseList = getScopeBase()) {
     .map(([name, count]) => ({ name, count }));
 }
 
-function getFiltered() {
-  const q = $("search") ? $("search").value.toLocaleLowerCase("fr").trim() : "";
+function getFiltered()
+  const sort = $("sort") ? $("sort").value : "date-asc";
   let list = comics.filter(c => {
     const oneOk = !onlyIssueOne || hasIssueOne(c);
     const pubOk = currentPublisher === "Tous" || clean(c.Editeur) === currentPublisher;
